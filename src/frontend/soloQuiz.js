@@ -1,4 +1,5 @@
 import * as quizApi from '../api/quizApi.js';
+import './adCarousel.js';
 import { isSupabaseInitialized, getSupabase } from '../lib/supabaseClient.js';
 import { recordSoloGame } from '../api/playerProfile.js';
 
@@ -47,6 +48,19 @@ function updateProgressDisplay() {
 
 function formatTime(seconds) {
   return `00:${String(Math.max(seconds, 0)).padStart(2, '0')} seconde`;
+}
+
+function updateQuestionBackground(image) {
+  const questionModal = quizStage?.querySelector('.solo-quiz-card');
+  if (!questionModal) return;
+
+  const hasQuestionImage = typeof image === 'string' && image.trim() !== '';
+  questionModal.classList.toggle('has-question-image', hasQuestionImage);
+  if (hasQuestionImage) {
+    questionModal.style.setProperty('--question-background-image', `url(${JSON.stringify(image)})`);
+  } else {
+    questionModal.style.removeProperty('--question-background-image');
+  }
 }
 
 function getElapsedQuestionSeconds() {
@@ -110,6 +124,7 @@ function showQuestion(question) {
   }
 
   currentQuestion = question;
+  updateQuestionBackground(question.image);
 
   const categoryName = currentCategory === 'Droit et Société' ? 'Droit & société' : currentCategory;
   const categoryBadge = document.createElement('div');
@@ -128,14 +143,6 @@ function showQuestion(question) {
   content.appendChild(title);
 
   content.appendChild(timerEl);
-
-  if (question.image) {
-    const img = document.createElement('img');
-    img.src = question.image;
-    img.alt = 'illustration';
-    img.className = 'quiz-image';
-    content.appendChild(img);
-  }
 
   const answers = document.createElement('div');
   answers.className = 'solo-quiz-answers';
@@ -220,6 +227,7 @@ async function persistSoloGame(result) {
 }
 
 function showFinalScore() {
+  updateQuestionBackground(null);
   document.body.classList.add('solo-result-mode');
   timerEl.textContent = '';
   if (nextButton) nextButton.hidden = true;
@@ -242,7 +250,7 @@ function showFinalScore() {
     <div class="solo-result-heading">
       <img class="solo-result-laurel" src="${resultAsset('laurier-gauche.svg')}" alt="" aria-hidden="true" />
       <div>
-        <h2 class="solo-result-title">Félicitation ! Vous avez terminé le quiz.</h2>
+        <h2 class="solo-result-title">Félicitations ! Vous avez terminé le quiz.</h2>
         <p class="solo-result-score"><strong>${result.score}</strong><span>PTS</span></p>
       </div>
       <img class="solo-result-laurel solo-result-laurel-right" src="${resultAsset('laurier-droite.svg')}" alt="" aria-hidden="true" />
@@ -260,6 +268,14 @@ function showFinalScore() {
         <img src="${resultAsset('classement.svg')}" alt="" aria-hidden="true" />
         <div><strong>—</strong><small>Positions gagnées<br />dans le classement</small></div>
       </article>
+    </div>
+    <div class="solo-result-ad">
+      <div class="ad-carousel" data-result-ad-carousel aria-roledescription="carousel" aria-label="Publicités partenaires">
+        <div class="ad-carousel__viewport">
+          <div class="ad-carousel__track" data-ad-carousel-track></div>
+        </div>
+        <div class="ad-carousel__dots" data-ad-carousel-dots aria-label="Navigation des publicités"></div>
+      </div>
     </div>
     <a class="solo-result-primary" href="pages/leaderboard.html">
       <img src="rebuild/Classement.svg" alt="" aria-hidden="true" />
@@ -294,12 +310,14 @@ function showFinalScore() {
   });
   quizEl.querySelector('[data-result-replay]').addEventListener('click', () => startSoloQuiz(currentCategorySlug));
   quizEl.querySelector('[data-result-category]').addEventListener('click', resetSoloQuizView);
+  if (window.initAdCarousels) window.initAdCarousels();
 }
 
 // Efface l'état d'une partie en cours et réaffiche la grille de catégories.
 export function resetSoloQuizView() {
   clearInterval(timerInterval);
   transitionPending = false;
+  updateQuestionBackground(null);
   if (quizStage) quizStage.hidden = true;
   if (categoryStage) categoryStage.hidden = false;
   if (quizEl) quizEl.innerHTML = '';

@@ -33,6 +33,17 @@
             </nav>
             <div class="hero-nav-actions">
                 <a
+                    class="hero-nav-admin"
+                    href="pages/admin/dashboard.html"
+                    data-admin-dashboard-link
+                    hidden
+                    aria-label="Accéder au dashboard admin"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M4 13.5h7V20H4v-6.5Zm9-11h7v7.5h-7V2.5ZM13 13.5h7V20h-7v-6.5ZM4 2.5h7v7.5H4V2.5Z" fill="currentColor"/>
+                    </svg>
+                </a>
+                <a
                     class="hero-nav-facebook"
                     href="https://www.facebook.com/profile.php?id=100063648157074"
                     target="_blank"
@@ -48,21 +59,6 @@
             </div>
         </header>
 
-        <nav class="mobile-nav" aria-label="Navigation mobile">
-            <a href="pages/leaderboard.html">
-                <img src="rebuild/Classement.svg" alt="" width="22" height="22" />
-                <span>Classement</span>
-            </a>
-            <a href="pages/proposer-question.html">
-                <img src="rebuild/Proposer%20une%20questions.svg" alt="" width="22" height="22" />
-                <span>Proposer une questions</span>
-            </a>
-            <a href="pages/proposer-publicite.html">
-                <img src="rebuild/Proposer%20une%20pub.svg" alt="" width="22" height="22" />
-                <span>Proposer une pub</span>
-            </a>
-        </nav>
-
         <main class="hero-main">
             <img class="hero-logo" src="rebuild/LOGO%20CQB.svg" alt="Congo Brazza Quiz" />
             <div class="cta-group">
@@ -70,7 +66,53 @@
                 <a class="cta-btn" href="#" data-open-network-soon-modal aria-pressed="false">Rejoindre</a>
             </div>
         </main>
+
     </div>
+
+    <section class="landing-lower" aria-label="Informations">
+        <div class="ad-carousel" data-ad-carousel aria-roledescription="carousel" aria-label="Publicités partenaires">
+            <div class="ad-carousel__viewport">
+                <div class="ad-carousel__track" data-ad-carousel-track></div>
+            </div>
+            <div class="ad-carousel__dots" data-ad-carousel-dots aria-label="Navigation des publicités"></div>
+        </div>
+
+        <footer class="site-footer">
+            <div class="site-footer__brand">
+                <img src="images/brand/logo-cbq.svg" alt="Congo Brazza Quiz" />
+                <p>&copy; 2026 Congo Brazza Quiz. Tous droits réservés.</p>
+            </div>
+
+            <section class="site-footer__group site-footer__group--game" aria-labelledby="footer-game-title">
+                <h2 id="footer-game-title">Le Jeu</h2>
+                <p>Règles du jeu</p>
+                <a href="pages/leaderboard.html">Classement</a>
+            </section>
+
+            <section class="site-footer__group site-footer__group--about" aria-labelledby="footer-about-title">
+                <h2 id="footer-about-title">À Propos</h2>
+                <p>FAQ</p>
+                <p>Notre histoire</p>
+                <a href="pages/politique-confidentialite.html">Nous contacter</a>
+            </section>
+
+            <section class="site-footer__group site-footer__group--resources" aria-labelledby="footer-resources-title">
+                <h2 id="footer-resources-title">Ressources</h2>
+                <a href="pages/proposer-question.html">Proposer une question</a>
+                <a href="pages/proposer-publicite.html">Proposer une pub</a>
+            </section>
+
+            <section class="site-footer__social" aria-labelledby="footer-social-title">
+                <h2 id="footer-social-title">Restez Informé</h2>
+                <p>Recevez nos nouveautés et défis du jour</p>
+                <div class="site-footer__social-links" aria-label="Réseaux sociaux">
+                    <a href="https://www.facebook.com/profile.php?id=100063648157074" target="_blank" rel="noopener noreferrer" aria-label="Congo Brazza Quiz sur Facebook">Facebook</a>
+                    <span aria-label="Instagram">Instagram</span>
+                    <span aria-label="YouTube">YouTube</span>
+                </div>
+            </section>
+        </footer>
+    </section>
 
     <div class="category-modal-overlay" data-category-overlay hidden>
         <section class="category-modal" data-category-modal role="dialog" aria-modal="true" aria-labelledby="category-modal-title" hidden>
@@ -116,6 +158,15 @@
                     <img class="category-card__asset" src="rebuild/asette-catégorie/Ale%CC%81atoire.svg" alt="" aria-hidden="true" />
                     <span class="category-card__label">Aléatoire</span>
                 </button>
+            </div>
+
+            <div class="category-modal__ads">
+                <div class="ad-carousel" data-category-ad-carousel aria-roledescription="carousel" aria-label="Publicités partenaires">
+                    <div class="ad-carousel__viewport">
+                        <div class="ad-carousel__track" data-ad-carousel-track></div>
+                    </div>
+                    <div class="ad-carousel__dots" data-ad-carousel-dots aria-label="Navigation des publicités"></div>
+                </div>
             </div>
             </div>
             </div>
@@ -382,6 +433,7 @@
 
     <script src="supabase-config.js"></script>
     <script type="module" src="src/frontend/landingAuth.js"></script>
+    <script type="module" src="src/frontend/adCarousel.js"></script>
 </body>
 </html>
 </body>

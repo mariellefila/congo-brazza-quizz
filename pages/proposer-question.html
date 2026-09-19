@@ -3,20 +3,204 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
     <title>Proposer une question — Congo-Brazza Quizz</title>
     <link rel="stylesheet" href="../style.css" />
 </head>
-<body>
-    <div class="container">
-        <p class="back-link"><a href="../index.html">&larr; Retour</a></p>
-        <main>
-            <h1>Proposer une question</h1>
-            <p>
-                Vous connaissez une anecdote ou une question sur le Congo-Brazzaville ?
-                Envoyez-la nous directement sur notre page
-                <a href="https://www.facebook.com/profile.php?id=100063648157074" target="_blank" rel="noopener">Facebook</a>.
-            </p>
-        </main>
+<body class="proposal-page">
+    <header class="hero-nav">
+        <a class="proposal-hero-brand" href="../index.html" aria-label="Congo Brazza Quiz, accueil">
+            <img src="../rebuild/LOGO%20CQB.svg" alt="Congo Brazza Quiz" />
+        </a>
+        <nav aria-label="Navigation principale">
+            <a href="leaderboard.html">Classement</a>
+            <a href="proposer-question.html" aria-current="page">Proposer une question</a>
+            <a href="proposer-publicite.html">Proposer une pub</a>
+        </nav>
+        <div class="hero-nav-actions">
+            <a
+                class="hero-nav-admin"
+                href="admin/dashboard.html"
+                data-admin-dashboard-link
+                hidden
+                aria-label="Accéder au dashboard admin"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M4 13.5h7V20H4v-6.5Zm9-11h7v7.5h-7V2.5ZM13 13.5h7V20h-7v-6.5ZM4 2.5h7v7.5H4V2.5Z" fill="currentColor"/>
+                </svg>
+            </a>
+            <a
+                class="hero-nav-facebook"
+                href="https://www.facebook.com/profile.php?id=100063648157074"
+                target="_blank"
+                rel="noopener"
+                aria-label="Congo Brazza Quiz sur Facebook"
+            >
+                <img src="../images/brand/facebook-icon.svg" alt="" width="20" height="20" />
+            </a>
+            <button class="hero-auth" type="button" data-auth-trigger data-auth-state="signed-out">
+                <img class="hero-auth-avatar" data-auth-avatar src="../rebuild/dashboard%20Joeur/profil%20perosnne.svg" alt="" width="18" height="18" hidden />
+                <span class="hero-auth-label" data-auth-label>Se connecter</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="proposal-main">
+        <div class="proposal-heading">
+            <p class="proposal-eyebrow">Contribution communautaire</p>
+            <h1>À toi de jouer !</h1>
+            <p>Propose une question et contribue à faire découvrir le Congo autrement.</p>
+        </div>
+
+        <div class="proposal-status-box" data-question-submission-auth-state hidden>
+            <p>Connectez-vous pour proposer une question.</p>
+            <a href="../index.html" class="proposal-link">Retour à l’accueil</a>
+        </div>
+
+        <form class="proposal-card proposal-form" data-question-submission-form hidden novalidate>
+            <div class="proposal-form-header">
+                <div>
+                    <p class="proposal-card-kicker">Nouvelle proposition</p>
+                    <h2>Partage ta connaissance</h2>
+                </div>
+                <span class="proposal-step">01 / 01</span>
+            </div>
+
+            <aside class="proposal-disclaimer" aria-label="Règles de contribution">
+                <span class="proposal-disclaimer-icon" aria-hidden="true">i</span>
+                <p><strong>Avant de proposer ta question</strong> — Assure-toi que les informations sont exactes et vérifiables. N’utilise aucun contenu offensant, discriminatoire, confidentiel ou protégé sans autorisation. Ta proposition pourra être corrigée, refusée ou adaptée par Congo Brazza Quiz avant sa publication.</p>
+            </aside>
+
+            <div class="proposal-field">
+                <label for="categorySlug">Catégorie</label>
+                <select id="categorySlug" name="categorySlug" required>
+                    <option value="">Choisir une catégorie</option>
+                </select>
+            </div>
+
+            <div class="proposal-field">
+                <label for="question">Ta question</label>
+                <textarea id="question" name="question" rows="5" placeholder="Ex. : Quelle est la capitale du Congo-Brazzaville ?" required></textarea>
+                <span class="proposal-field-hint">Une question claire, courte et liée au Congo.</span>
+            </div>
+
+            <fieldset class="proposal-answers">
+                <legend>Les réponses</legend>
+                <p class="proposal-section-hint">Indique la bonne réponse, puis trois réponses incorrectes.</p>
+
+                <div class="proposal-field proposal-correct-answer">
+                    <label for="correctAnswer"><span class="answer-marker" aria-hidden="true">✓</span>Bonne réponse</label>
+                    <input id="correctAnswer" name="correctAnswer" type="text" placeholder="Entrez la bonne réponse" required />
+                </div>
+
+                <div class="proposal-wrong-grid">
+                    <div class="proposal-field proposal-wrong-answer">
+                        <label for="wrongAnswer1"><span class="answer-number" aria-hidden="true">1</span>Réponse incorrecte</label>
+                        <input id="wrongAnswer1" name="wrongAnswer1" type="text" placeholder="Première réponse incorrecte" required />
+                    </div>
+                    <div class="proposal-field proposal-wrong-answer">
+                        <label for="wrongAnswer2"><span class="answer-number" aria-hidden="true">2</span>Réponse incorrecte</label>
+                        <input id="wrongAnswer2" name="wrongAnswer2" type="text" placeholder="Deuxième réponse incorrecte" required />
+                    </div>
+                    <div class="proposal-field proposal-wrong-answer">
+                        <label for="wrongAnswer3"><span class="answer-number" aria-hidden="true">3</span>Réponse incorrecte</label>
+                        <input id="wrongAnswer3" name="wrongAnswer3" type="text" placeholder="Troisième réponse incorrecte" required />
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="proposal-image-field proposal-field">
+                <label for="imageFile">Image <span>(facultative)</span></label>
+                <div class="proposal-image-box" data-image-uploader>
+                    <div class="proposal-image-mode-toggle" role="group" aria-label="Mode d’ajout d’image">
+                        <button type="button" class="is-active" data-image-mode="file">Ajouter un fichier</button>
+                        <button type="button" data-image-mode="url">Utiliser plutôt une URL d’image</button>
+                    </div>
+                    <div data-image-panel="file">
+                        <input id="imageFile" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp" />
+                        <span class="proposal-image-help">JPEG, PNG ou WebP, 5 Mo maximum.</span>
+                    </div>
+                    <div data-image-panel="url" hidden>
+                        <input id="image" name="image" type="url" inputmode="url" placeholder="https://exemple.com/image.jpg" aria-label="URL HTTPS de l’image" />
+                    </div>
+                    <div class="proposal-image-preview" data-image-preview hidden>
+                        <img data-image-preview-image alt="Aperçu de l’image sélectionnée" />
+                        <button type="button" data-image-remove>Supprimer l’image</button>
+                    </div>
+                    <p class="proposal-image-error" data-image-error role="alert"></p>
+                </div>
+            </div>
+
+            <div class="proposal-form-footer">
+                <label class="proposal-consent">
+                    <input type="checkbox" name="publicationConsent" required />
+                    <span>Je confirme être autorisé à partager cette question et son image éventuelle, et j’accepte leur modification et leur publication par Congo Brazza Quiz.</span>
+                </label>
+                <p class="proposal-review-note"><span aria-hidden="true">●</span> Ta question sera vérifiée avant publication.</p>
+                <button type="submit" class="proposal-submit">Soumettre la question <span aria-hidden="true">&rarr;</span></button>
+                <p class="submission-status" data-submission-status aria-live="polite"></p>
+            </div>
+        </form>
+
+        <section class="proposal-card proposal-history" data-my-submissions hidden>
+            <div class="proposal-form-header">
+                <div>
+                    <p class="proposal-card-kicker">Suivi</p>
+                    <h2>Mes propositions</h2>
+                </div>
+                <span class="proposal-history-mark" aria-hidden="true">✓</span>
+            </div>
+            <ul class="proposal-history-list" data-my-submissions-list></ul>
+        </section>
+    </main>
+
+    <div class="login-modal-overlay" data-login-overlay hidden>
+        <div class="login-modal-backdrop" data-login-backdrop hidden></div>
+        <section class="login-modal" data-login-modal role="dialog" aria-modal="true" aria-labelledby="login-modal-title" aria-describedby="login-modal-description" hidden>
+            <button class="login-modal-close" type="button" data-login-close aria-label="Fermer la fenêtre de connexion">&times;</button>
+            <h2 id="login-modal-title">Se connecter</h2>
+            <p id="login-modal-description">Tu peux jouer à Congo Brazza Quiz en te connectant avec ton compte Google ou Facebook.</p>
+            <div class="login-modal-actions">
+                <button class="login-provider login-provider-facebook" type="button" data-login-provider="facebook">
+                    <img src="../images/brand/facebook-icon.svg" alt="" width="20" height="20" />
+                    <span>Se connecter avec Facebook</span>
+                </button>
+                <button class="login-provider login-provider-google" type="button" data-login-provider="google">
+                    <img src="../images/brand/google-icon.svg" alt="" width="20" height="20" />
+                    <span>Se connecter avec Google</span>
+                </button>
+            </div>
+            <a class="login-modal-skip" data-login-skip href="../index.html">Continuer sans se connecter</a>
+            <p class="login-modal-privacy">En te connectant, tu acceptes <a href="politique-confidentialite.html">notre politique de confidentialité</a>.</p>
+            <p class="login-modal-status" data-login-status role="status" aria-live="polite"></p>
+        </section>
     </div>
+
+    <div class="profile-modal-overlay" data-profile-overlay hidden>
+        <div class="profile-modal-backdrop" data-profile-backdrop hidden></div>
+        <section class="profile-modal" data-profile-modal role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" hidden>
+            <button class="login-modal-close" type="button" data-profile-close aria-label="Fermer le profil joueur">&times;</button>
+            <div class="profile-layout">
+                <aside class="profile-identity">
+                    <img class="profile-avatar" data-profile-avatar src="../rebuild/dashboard%20Joeur/Ico%CC%82ne%20profil%20par%20de%CC%81faut.svg" alt="" width="120" height="120" />
+                    <h2 id="profile-modal-title" class="profile-name" data-profile-name>Joueur</h2>
+                    <dl class="profile-stats">
+                        <div class="profile-stat"><img class="profile-stat-icon" src="../rebuild/dashboard%20Joeur/POINTS.svg" alt="" width="38" height="38" /><div class="profile-stat-copy"><dt>Points</dt><dd data-profile-points>—</dd></div></div>
+                        <div class="profile-stat"><img class="profile-stat-icon" src="../rebuild/dashboard%20Joeur/CLAMMENT.svg" alt="" width="38" height="38" /><div class="profile-stat-copy"><dt>Classement</dt><dd data-profile-rank>—</dd></div></div>
+                        <div class="profile-stat"><img class="profile-stat-icon" src="../rebuild/dashboard%20Joeur/Se%CC%81ries.svg" alt="" width="38" height="38" /><div class="profile-stat-copy"><dt>Série</dt><dd data-profile-streak>—</dd></div></div>
+                    </dl>
+                    <button class="profile-logout" type="button" data-profile-logout>Se déconnecter</button>
+                </aside>
+                <div class="profile-content">
+                    <section class="profile-panel" aria-labelledby="profile-games-title"><h3 id="profile-games-title">Mes dernières parties</h3><div class="profile-panel-rule" aria-hidden="true"></div><ul class="profile-games" data-profile-games></ul><p class="profile-empty" data-profile-games-empty hidden>Aucune partie enregistrée pour le moment.</p></section>
+                    <section class="profile-panel" aria-labelledby="profile-badges-title"><h3 id="profile-badges-title">Mes badges</h3><div class="profile-panel-rule" aria-hidden="true"></div><ul class="profile-badges" data-profile-badges></ul></section>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="../supabase-config.js"></script>
+    <script type="module" src="../src/frontend/landingAuth.js"></script>
+    <script type="module" src="../src/frontend/questionSubmission.js"></script>
 </body>
 </html>
