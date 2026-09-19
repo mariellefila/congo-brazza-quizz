@@ -9,14 +9,14 @@ const URL = requireDevDbUrl();
 
 const MIGRATIONS = [
   '20260811_init_schema.sql',
-  '20260811_fix_permissions_and_validate_answer.sql',
+  '20260811000001_fix_permissions_and_validate_answer.sql',
   '20260820_player_profile.sql',
   '20260826_solo_game_answers.sql',
   '20260827_badges_truth.sql',
   '20260906_back_office_admin_read.sql',
-  '20260913_question_submission_moderation.sql',
-  '20260913_question_submission_security.sql',
-  '20260913_question_submission_storage.sql',
+  '20260913000001_question_submission_moderation.sql',
+  '20260913000002_question_submission_security.sql',
+  '20260913000003_question_submission_storage.sql',
 ];
 
 const TRACKING_TABLE = 'public.dev_migration_history';
@@ -26,7 +26,7 @@ async function hasSchemaMarker(sql, file) {
     '20260811_init_schema.sql': `
       SELECT to_regclass('public.categories') IS NOT NULL
         AND to_regclass('public.questions') IS NOT NULL AS applied`,
-    '20260811_fix_permissions_and_validate_answer.sql': `
+    '20260811000001_fix_permissions_and_validate_answer.sql': `
       SELECT to_regclass('public.questions_public') IS NOT NULL AS applied`,
     '20260820_player_profile.sql': `
       SELECT to_regclass('public.players') IS NOT NULL
@@ -38,7 +38,7 @@ async function hasSchemaMarker(sql, file) {
     '20260906_back_office_admin_read.sql': `
       SELECT to_regclass('public.admin_users') IS NOT NULL
         AND to_regprocedure('public.is_admin()') IS NOT NULL AS applied`,
-    '20260913_question_submission_moderation.sql': `
+    '20260913000001_question_submission_moderation.sql': `
       SELECT EXISTS (
         SELECT 1 FROM information_schema.columns
         WHERE table_schema = 'public'
@@ -49,7 +49,7 @@ async function hasSchemaMarker(sql, file) {
       )
       AND to_regprocedure('public.approve_question_submission(uuid)') IS NOT NULL
       AND to_regprocedure('public.reject_question_submission(uuid,text)') IS NOT NULL AS applied`,
-    '20260913_question_submission_security.sql': `
+    '20260913000002_question_submission_security.sql': `
       SELECT NOT EXISTS (
         SELECT 1
         FROM information_schema.routine_privileges
@@ -58,7 +58,7 @@ async function hasSchemaMarker(sql, file) {
           AND grantee IN ('anon', 'PUBLIC')
           AND privilege_type = 'EXECUTE'
       ) AS applied`,
-    '20260913_question_submission_storage.sql': `
+    '20260913000003_question_submission_storage.sql': `
       SELECT EXISTS (
         SELECT 1 FROM storage.buckets
         WHERE id = 'question-submissions'

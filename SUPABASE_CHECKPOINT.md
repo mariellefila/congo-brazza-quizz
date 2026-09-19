@@ -11,7 +11,7 @@
 - [x] QuestionRepository async adapter
 - [x] Frontend async initialization
 - [x] Migration file (supabase/migrations/20260811_init_schema.sql)
-- [x] Corrective migration (supabase/migrations/20260811_fix_permissions_and_validate_answer.sql)
+- [x] Corrective migration (supabase/migrations/20260811000001_fix_permissions_and_validate_answer.sql)
 - [x] Setup script (scripts/setup-supabase.js)
 - [x] Documentation (docs/SUPABASE_INTEGRATION.md)
 - [x] Migrations applied on project `dhmkhogszktonyuynpns`
