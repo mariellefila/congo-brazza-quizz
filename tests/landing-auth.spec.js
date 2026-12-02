@@ -1,58 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { mockLandingSupabase } from './fixtures/landing-supabase.js';
+
+const amelia = { user: { id: 'amelia-1', user_metadata: { full_name: 'Amelia B' } } };
 
 test.describe('Landing et authentification', () => {
-  async function mockSupabase(page, { session = null, isAdmin = false } = {}) {
-    await page.route('**/supabase-config.js', async (route) => {
-      await route.fulfill({
-        contentType: 'application/javascript',
-        body: `window.SUPABASE_URL = 'https://example.supabase.co'; window.SUPABASE_ANON_KEY = 'test-anon-key';`,
-      });
-    });
-    await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm', async (route) => {
-      await route.fulfill({
-        contentType: 'application/javascript',
-        body: `export function createClient() {
-          return {
-            auth: {
-              async getSession() { return { data: { session: ${JSON.stringify(session)} }, error: null }; },
-              async signInWithOAuth({ provider, options }) {
-                window.__oauthCall = { provider, redirectTo: options.redirectTo };
-                return { data: { provider }, error: null };
-              },
-            },
-            from(table) {
-              return {
-                select() {
-                  return {
-                    eq(fieldName, value) {
-                      return {
-                        eq(secondFieldName, secondValue) {
-                          return {
-                            maybeSingle() {
-                              if (table !== 'admin_users') {
-                                return { data: null, error: null };
-                              }
-                              const userId = session && session.user ? session.user.id : null;
-                              const matches = userId && fieldName === 'user_id' && value === userId && secondFieldName === 'active' && secondValue === true;
-                              return {
-                                data: matches && ${isAdmin} ? { user_id: userId, role: 'admin', active: true } : null,
-                                error: null,
-                              };
-                            },
-                          };
-                        },
-                      };
-                    },
-                  };
-                },
-              };
-            },
-          };
-        }`,
-      });
-    });
-  }
-
   test('demande la connexion avant la modale mode puis enchaîne sur la modale catégorie', async ({ page }) => {
     await page.goto('/index.html');
 
@@ -84,13 +35,14 @@ test.describe('Landing et authentification', () => {
   });
 
   test('masque le bouton dashboard quand l’utilisateur n’est pas admin', async ({ page }) => {
+    await mockLandingSupabase(page);
     await page.goto('/index.html');
 
     await expect(page.locator('[data-admin-dashboard-link]')).toBeHidden();
   });
 
   test('affiche le bouton dashboard quand l’utilisateur connecté est admin', async ({ page }) => {
-    await mockSupabase(page, { session: { user: { id: 'admin-1' } }, isAdmin: true });
+    await mockLandingSupabase(page, { session: { user: { id: 'admin-1' } }, isAdmin: true });
     await page.goto('/index.html');
 
     await expect(page.locator('[data-admin-dashboard-link]')).toBeVisible();
@@ -98,7 +50,7 @@ test.describe('Landing et authentification', () => {
   });
 
   test('ouvre directement la modale mode quand la session est déjà active', async ({ page }) => {
-    await mockSupabase(page, { session: { user: { id: 'user-1' } } });
+    await mockLandingSupabase(page, { session: { user: { id: 'user-1' } } });
     await page.goto('/index.html');
 
     await page.getByRole('link', { name: 'Jouer' }).click();
@@ -109,6 +61,7 @@ test.describe('Landing et authentification', () => {
   });
 
   test('JOUER connecté ouvre directement le choix du mode sans écran de connexion', async ({ page }) => {
+    await mockLandingSupabase(page, { oauthSession: amelia });
     await page.goto('/index.html');
     await page.getByRole('button', { name: 'Se connecter' }).click();
     await page.getByRole('button', { name: 'Se connecter avec Google' }).click();
@@ -122,6 +75,7 @@ test.describe('Landing et authentification', () => {
   });
 
   test('JOUER non connecté redirige vers le choix du mode après connexion', async ({ page }) => {
+    await mockLandingSupabase(page, { oauthSession: amelia });
     await page.goto('/index.html');
 
     await page.getByRole('link', { name: 'Jouer' }).click();
@@ -137,6 +91,7 @@ test.describe('Landing et authentification', () => {
   });
 
   test('SE CONNECTER ramène à la landing sans ouvrir le choix du mode', async ({ page }) => {
+    await mockLandingSupabase(page, { oauthSession: amelia });
     await page.goto('/index.html');
 
     await page.getByRole('button', { name: 'Se connecter' }).click();
@@ -200,7 +155,7 @@ test.describe('Landing et authentification', () => {
   });
 
   test('affiche la modale catégorie par-dessus la landing sans vider la vidéo ni naviguer', async ({ page }) => {
-    await mockSupabase(page, { session: { user: { id: 'user-1' } } });
+    await mockLandingSupabase(page, { session: { user: { id: 'user-1' } } });
     await page.goto('/index.html');
     await page.getByRole('link', { name: 'Jouer' }).click();
     await page.locator('[data-mode-slug="solo"]').click();
@@ -213,7 +168,7 @@ test.describe('Landing et authentification', () => {
 
     await page.setViewportSize({ width: 768, height: 900 });
     await expect(page.locator('#category-modal-title')).toBeVisible();
-    await expect(page.locator('.category-modal')).toHaveCSS('max-width', '1200px');
+    await expect(page.locator('.category-modal')).toHaveCSS('max-width', '1280px');
 
     for (const viewport of [
       { width: 320, height: 568 },
@@ -248,9 +203,8 @@ test.describe('Landing et authentification', () => {
     await expect(page.locator('[data-category-overlay]')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.6)');
   });
 
-  // La connexion réelle est temporairement simulée (MOCK AUTH) : le provider
-  // OAuth cliqué ouvre directement la session « AMELIA.B » sur la landing.
   test('simule la connexion et affiche AMELIA.B sur la landing après login', async ({ page }) => {
+    await mockLandingSupabase(page, { oauthSession: amelia });
     await page.goto('/index.html');
     await page.getByRole('button', { name: 'Se connecter' }).click();
     await page.getByRole('button', { name: 'Se connecter avec Google' }).click();

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { mockLandingSupabase } from './fixtures/landing-supabase.js';
 
 const ads = [
   { label: 'Réseau 120 MPAKA', src: /Re%CC%81sau%20120\.png$/, href: null },
@@ -8,6 +9,7 @@ const ads = [
 
 test.describe('Carousel publicitaire', () => {
   test('affiche les trois publicites configurees avec leurs liens et controles accessibles', async ({ page }) => {
+    await mockLandingSupabase(page);
     const consoleErrors = [];
     page.on('console', (message) => {
       if (message.type() === 'error') consoleErrors.push(message.text());
