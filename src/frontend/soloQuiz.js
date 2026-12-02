@@ -16,13 +16,13 @@ const categoryStage = document.querySelector('[data-category-stage]');
 const quizStage = document.querySelector('[data-quiz-stage]');
 
 let timerInterval = null;
+let advanceTimeout = null;
 let timeLeft = 0;
 let currentQuestion = null;
 let currentCategory = null;
 let currentCategorySlug = null;
 let currentQuestionNumber = 0;
 let totalQuestions = 0;
-let transitionPending = false;
 let questionStartedAt = null;
 
 const categoryMetadata = {
@@ -97,7 +97,6 @@ function markOption(btn, symbol, label) {
 }
 
 function revealCorrectAnswer(selectedBtn, correctOption) {
-  transitionPending = true;
   const allButtons = Array.from(quizEl.querySelectorAll('button'));
   allButtons.forEach((btn) => {
     btn.disabled = true;
@@ -113,7 +112,7 @@ function revealCorrectAnswer(selectedBtn, correctOption) {
     nextButton.hidden = false;
     nextButton.disabled = false;
   }
-  setTimeout(showNextOrFinish, 1500);
+  advanceTimeout = setTimeout(showNextOrFinish, 1500);
 }
 
 function showQuestion(question) {
@@ -189,8 +188,9 @@ function handleAnswer(option, clickedBtn) {
 }
 
 function showNextOrFinish() {
-  if (!transitionPending) return;
-  transitionPending = false;
+  if (advanceTimeout === null) return;
+  clearTimeout(advanceTimeout);
+  advanceTimeout = null;
   if (nextButton) {
     nextButton.hidden = false;
     nextButton.disabled = true;
@@ -316,7 +316,8 @@ function showFinalScore() {
 // Efface l'état d'une partie en cours et réaffiche la grille de catégories.
 export function resetSoloQuizView() {
   clearInterval(timerInterval);
-  transitionPending = false;
+  clearTimeout(advanceTimeout);
+  advanceTimeout = null;
   updateQuestionBackground(null);
   if (quizStage) quizStage.hidden = true;
   if (categoryStage) categoryStage.hidden = false;

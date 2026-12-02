@@ -89,7 +89,7 @@ function renderGames(games) {
     score.textContent = `${game.correct_answers ?? 0}/${total}`;
     const xp = document.createElement('span');
     xp.className = 'profile-game-xp';
-    xp.textContent = `+${game.xp_earned ?? 0}xp`;
+    xp.textContent = `+${game.xp_earned ?? 0} XP`;
     top.append(score, xp);
     main.appendChild(top);
 
