@@ -1,0 +1,174 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cbq-share-dev
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: shares
+  namespace: cbq-share-dev
+spec:
+  storageClassName: local-path
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: share-server
+  namespace: cbq-share-dev
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: share-server
+  template:
+    metadata:
+      labels:
+        app: share-server
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/hostname: konektag-core
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: node
+          image: cbq-share-dev:con12-e099d8e
+          imagePullPolicy: Never
+          env:
+            - name: CBQ_SHARE_ORIGIN
+              value: https://share-dev.congobrazza-quiz.com
+            - name: CBQ_SHARE_DB
+              value: /data/shares.sqlite
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            tcpSocket:
+              port: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: shares
+              mountPath: /data
+      volumes:
+        - name: shares
+          persistentVolumeClaim:
+            claimName: shares
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: deny-egress
+  namespace: cbq-share-dev
+spec:
+  podSelector:
+    matchLabels:
+      app: share-server
+  policyTypes: [Egress]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: share-server
+  namespace: cbq-share-dev
+spec:
+  selector:
+    app: share-server
+  ports:
+    - port: 80
+      targetPort: http
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: share-limit
+  namespace: cbq-share-dev
+spec:
+  rateLimit:
+    average: 20
+    period: 1m
+    burst: 10
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: share-server
+  namespace: cbq-share-dev
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-http01
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [share-dev.congobrazza-quiz.com]
+      secretName: share-dev-tls
+  rules:
+    - host: share-dev.congobrazza-quiz.com
+      http:
+        paths:
+          - path: /r/
+            pathType: Prefix
+            backend:
+              service:
+                name: share-server
+                port:
+                  number: 80
+          - path: /i/
+            pathType: Prefix
+            backend:
+              service:
+                name: share-server
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: share-create
+  namespace: cbq-share-dev
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: cbq-share-dev-share-limit@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [share-dev.congobrazza-quiz.com]
+      secretName: share-dev-tls
+  rules:
+    - host: share-dev.congobrazza-quiz.com
+      http:
+        paths:
+          - path: /r
+            pathType: Exact
+            backend:
+              service:
+                name: share-server
+                port:
+                  number: 80
+          - path: /i
+            pathType: Exact
+            backend:
+              service:
+                name: share-server
+                port:
+                  number: 80

@@ -1,3 +1,4 @@
+import { bindSoloShare, persistSoloGame } from './soloShare.js';
 import * as quizApi from '../api/quizApi.js';
 import * as quizService from '../application/quizService.js';
 import './adCarousel.js';
@@ -364,9 +365,8 @@ function showFinalScore() {
   quizDiv.className = 'quiz-stage quiz-stage--finished';
   timerP.textContent = '';
   const result = quizApi.getResult();
+  void persistSoloGame(result, currentCategorySlug, currentCategory);
   const averageTime = result.averageTimeSeconds.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const shareText = `J'ai obtenu ${result.score} points à Congo Brazza Quiz !`;
-  const shareUrl = window.location.origin;
 
   quizDiv.innerHTML = `
     <div class="solo-result-category quiz-category-badge" data-category="${currentCategory}">
@@ -401,23 +401,13 @@ function showFinalScore() {
     </div>
     <p class="solo-result-share-label">Partager mon score</p>
     <div class="solo-result-share" role="group" aria-label="Partager le score">
-      <button type="button" data-share-facebook aria-label="Partager sur Facebook"><img src="images/brand/facebook-icon.svg" alt="" /></button>
+      <button type="button" data-share-facebook aria-label="Partager sur Facebook"><img src="../images/brand/facebook-icon.svg" alt="" /></button>
       <button type="button" data-share-whatsapp aria-label="Partager sur WhatsApp">◉</button>
       <button type="button" data-share-native aria-label="Partager"><span aria-hidden="true">⇧</span></button>
     </div>`;
   scoreP.textContent = '';
 
-  const openFacebook = () => {
-    const params = new URLSearchParams({ u: shareUrl, quote: shareText });
-    window.open(`https://www.facebook.com/sharer/sharer.php?${params}`, '_blank');
-  };
-  quizDiv.querySelector('[data-share-facebook]').addEventListener('click', openFacebook);
-  quizDiv.querySelector('[data-share-whatsapp]').addEventListener('click', () => {
-    window.open(`https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`, '_blank');
-  });
-  quizDiv.querySelector('[data-share-native]').addEventListener('click', async () => {
-    if (navigator.share) await navigator.share({ title: 'Congo Brazza Quiz', text: shareText, url: shareUrl });
-  });
+  bindSoloShare(quizDiv, result, currentCategory);
   quizDiv.querySelector('[data-result-replay]').addEventListener('click', () => startQuiz(currentCategorySlug));
   quizDiv.querySelector('[data-result-category]').addEventListener('click', renderMenu);
   if (window.initAdCarousels) window.initAdCarousels();

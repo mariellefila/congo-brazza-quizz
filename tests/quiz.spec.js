@@ -45,6 +45,15 @@ for (const viewport of [
 }
 
 test.describe('Congo-Brazza Quizz', () => {
+  // This suite validates the guest catalogue and gameplay without depending on
+  // the timing or availability of DEV Auth/CDN; real connectivity is exercised
+  // by integration/public-dev.spec.js.
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/supabase-config.js', route => route.fulfill({
+      contentType: 'application/javascript',
+      body: '// Guest mode: intentionally no Supabase configuration.',
+    }));
+  });
   test('loads the menu and completes a quiz session', async ({ page }) => {
     await page.goto('/pages/categorie.html');
 
@@ -162,4 +171,23 @@ test.describe('Congo-Brazza Quizz', () => {
       await expect(page.getByRole('heading', { name: /Quiz : Congo-Brazzaville/i })).toBeVisible();
     }
   });
+});
+
+test('le catalogue solo utilise le nom de catégorie et normalise les options importées', async () => {
+  const { initWithSupabase, getCategories, getQuestions } = await import('../src/application/quizService.js');
+  const options = ['un', 'deux', 'trois', 'quatre'];
+  const data = [JSON.stringify(options), options, 'invalide'].map((value, index) => ({
+    category_id: 'gographie', categories: { name: 'Géographie' },
+    question: String(index), options: value, answer: 'un',
+  }));
+  await initWithSupabase({
+    from: () => ({ select: (columns) => {
+      expect(columns).toContain('categories(name)');
+      return { order: async () => ({ data }) };
+    } }),
+  });
+  expect(getCategories().map(({ name }) => name)).toEqual(['Géographie']);
+  const questions = getQuestions('geographie');
+  expect(questions).toHaveLength(2);
+  for (const question of questions) expect(question.options).toEqual(options);
 });
