@@ -61,7 +61,8 @@ async function run() {
       ('con5-2','con5','Test two','["one","two","three","four"]','two'),
       ('con5-bad','con5','Malformed options','{}','two');
   `);
-  const fixedRules = '20261213120000_multiplayer_fixed_rules.sql';
+  const fixedRules = files.find(file => file.endsWith('_multiplayer_fixed_rules.sql'));
+  assert.ok(fixedRules, 'Migration des règles multijoueur introuvable');
   for (const file of files.filter(file => file !== baseline && file < fixedRules && !file.endsWith('_storage.sql')).sort()) {
     await admin.query(readFileSync(join(migrations, file), 'utf8'));
   }
