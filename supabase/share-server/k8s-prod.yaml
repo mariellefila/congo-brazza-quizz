@@ -1,0 +1,61 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: share-server-prod
+  namespace: cbq-share-dev
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-http01
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [share.congobrazza-quiz.com]
+      secretName: share-prod-tls
+  rules:
+    - host: share.congobrazza-quiz.com
+      http:
+        paths:
+          - path: /r/
+            pathType: Prefix
+            backend:
+              service:
+                name: share-server
+                port:
+                  number: 80
+          - path: /i/
+            pathType: Prefix
+            backend:
+              service:
+                name: share-server
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: share-create-prod
+  namespace: cbq-share-dev
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: cbq-share-dev-share-limit@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [share.congobrazza-quiz.com]
+      secretName: share-prod-tls
+  rules:
+    - host: share.congobrazza-quiz.com
+      http:
+        paths:
+          - path: /r
+            pathType: Exact
+            backend:
+              service:
+                name: share-server
+                port:
+                  number: 80
+          - path: /i
+            pathType: Exact
+            backend:
+              service:
+                name: share-server
+                port:
+                  number: 80

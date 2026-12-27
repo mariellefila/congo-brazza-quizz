@@ -44,11 +44,9 @@ spec:
           type: RuntimeDefault
       containers:
         - name: node
-          image: cbq-share-dev:con12-e099d8e
+          image: cbq-share:f50d07e8a1274e542acc469bbd20cf36924bec97
           imagePullPolicy: Never
           env:
-            - name: CBQ_SHARE_ORIGIN
-              value: https://share-dev.congobrazza-quiz.com
             - name: CBQ_SHARE_DB
               value: /data/shares.sqlite
           ports:
