@@ -3,7 +3,26 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Congo-Brazza Quizz</title>
+    <title>Quiz sur le Congo-Brazzaville | Congo Brazza Quiz</title>
+    <link rel="canonical" href="https://www.congobrazza-quiz.com/" />
+    <meta name="description" content="Découvrez le Congo-Brazzaville en jouant à des quiz sur son histoire, sa géographie, sa culture et sa gastronomie." />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="Quiz sur le Congo-Brazzaville | Congo Brazza Quiz" />
+    <meta property="og:description" content="Découvrez le Congo-Brazzaville en jouant à des quiz sur son histoire, sa géographie, sa culture et sa gastronomie." />
+    <meta property="og:image" content="https://www.congobrazza-quiz.com/og/congo-brazza-quiz.png" />
+    <meta property="og:image:alt" content="Logo officiel de Congo Brazza Quiz" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="https://www.congobrazza-quiz.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Congo Brazza Quiz" />
+    <meta property="og:locale" content="fr_CG" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Quiz sur le Congo-Brazzaville | Congo Brazza Quiz" />
+    <meta name="twitter:description" content="Découvrez le Congo-Brazzaville en jouant à des quiz sur son histoire, sa géographie, sa culture et sa gastronomie." />
+    <meta name="twitter:image" content="https://www.congobrazza-quiz.com/og/congo-brazza-quiz.png" />
+    <meta name="twitter:image:alt" content="Logo officiel de Congo Brazza Quiz" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Congo Brazza Quiz", "url": "https://www.congobrazza-quiz.com/", "description": "Découvrez le Congo-Brazzaville en jouant à des quiz sur son histoire, sa géographie, sa culture et sa gastronomie.", "inLanguage": "fr"}</script>
     <link rel="stylesheet" href="style.css" />
 </head>
 <body class="hero-body">
@@ -63,7 +82,7 @@
             <img class="hero-logo" src="rebuild/LOGO%20CQB.svg" alt="Congo Brazza Quiz" />
             <div class="cta-group">
                 <a class="cta-btn is-active" href="#" data-open-mode-modal aria-pressed="true">Jouer</a>
-                <a class="cta-btn" href="#" data-open-network-soon-modal aria-pressed="false">Rejoindre</a>
+                <a class="cta-btn" href="pages/multijoueur.html">Rejoindre</a>
             </div>
         </main>
 
@@ -85,7 +104,7 @@
 
             <section class="site-footer__group site-footer__group--game" aria-labelledby="footer-game-title">
                 <h2 id="footer-game-title">Le Jeu</h2>
-                <p>Règles du jeu</p>
+                <a href="pages/regles-du-jeu.html">Règles du jeu</a>
                 <a href="pages/leaderboard.html">Classement</a>
             </section>
 
@@ -93,7 +112,11 @@
                 <h2 id="footer-about-title">À Propos</h2>
                 <p>FAQ</p>
                 <p>Notre histoire</p>
-                <a href="pages/politique-confidentialite.html">Nous contacter</a>
+                <a href="mailto:info-konektag@konektag.eu">Nous contacter</a>
+                <a href="pages/politique-confidentialite.html">Politique de confidentialité</a>
+                <a href="pages/conditions-utilisation.html">Conditions générales d’utilisation</a>
+                <a href="pages/suppression-donnees.html">Suppression des données</a>
+                <a href="pages/mentions-legales.html">Mentions légales</a>
             </section>
 
             <section class="site-footer__group site-footer__group--resources" aria-labelledby="footer-resources-title">
@@ -208,7 +231,7 @@
             </button>
         </div>
         <a class="login-modal-skip" data-login-skip href="#">Continuer sans se connecter</a>
-        <p class="login-modal-privacy">En te connectant, tu acceptes <a href="pages/politique-confidentialite.html">notre politique de confidentialité</a> et consens au traitement de tes données personnelles conformément au RGPD.</p>
+        <p class="login-modal-privacy">En te connectant, tu acceptes les <a href="pages/conditions-utilisation.html">conditions générales d’utilisation</a>. Consulte notre <a href="pages/politique-confidentialite.html">politique de confidentialité</a> et la <a href="pages/suppression-donnees.html">procédure de suppression des données</a>.</p>
         <p class="login-modal-status" data-login-status role="status" aria-live="polite"></p>
         </section>
     </div>
@@ -290,94 +313,6 @@
     </section>
     </div>
 
-    <div class="multi-soon-modal-overlay" data-multi-soon-overlay hidden>
-    <div class="multi-soon-modal-backdrop" data-multi-soon-backdrop hidden></div>
-    <section class="multi-soon-modal" data-multi-soon-modal role="dialog" aria-modal="true" aria-labelledby="multi-soon-modal-title" hidden>
-        <button class="login-modal-close" type="button" data-multi-soon-close aria-label="Fermer et revenir au choix du mode">&times;</button>
-
-        <div class="multi-soon-icon" aria-hidden="true">
-            <img src="rebuild/assette-mode/mode-multi.svg" alt="" width="180" height="135" />
-        </div>
-
-        <header class="multi-soon-header">
-            <p class="multi-soon-kicker">LE MODE</p>
-            <h2 id="multi-soon-modal-title">MULTIJOUEUR</h2>
-            <p class="multi-soon-tagline"><span>ARRIVE BIENTÔT !</span></p>
-        </header>
-
-        <p class="multi-soon-description">Préparez-vous à défier vos amis, à jouer en équipe et à vivre des parties encore plus fun !</p>
-
-        <div class="multi-soon-notice">
-            <svg class="multi-soon-notice-icon" viewBox="0 0 24 24" width="22" height="22" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M12 2a6 6 0 0 0-6 6v3.09c0 .58-.2 1.14-.57 1.59L4 15h16l-1.43-2.32a2.5 2.5 0 0 1-.57-1.59V8a6 6 0 0 0-6-6Z" fill="#e8a325"/>
-                <path d="M9.5 18a2.5 2.5 0 0 0 5 0h-5Z" fill="#e8a325"/>
-            </svg>
-            <div class="multi-soon-notice-text">
-                <strong>Restez connecté</strong>
-                <span>de grandes nouveautés arrivent sur Congo Brazza Quiz.</span>
-            </div>
-        </div>
-    </section>
-    </div>
-    <div class="room-soon-modal-overlay" data-room-soon-overlay hidden>
-    <div class="room-soon-modal-backdrop" data-room-soon-backdrop hidden></div>
-    <section class="room-soon-modal" data-room-soon-modal role="dialog" aria-modal="true" aria-labelledby="room-soon-modal-title" hidden>
-        <button class="login-modal-close" type="button" data-room-soon-close aria-label="Fermer et revenir au choix du mode">&times;</button>
-
-        <div class="room-soon-icon" aria-hidden="true">
-            <img src="rebuild/assette-mode/mode-room.svg" alt="" width="180" height="135" />
-        </div>
-
-        <header class="room-soon-header">
-            <p class="room-soon-kicker">LE MODE</p>
-            <h2 id="room-soon-modal-title">JOUER EN SALLE</h2>
-            <p class="room-soon-tagline"><span>ARRIVE BIENTÔT !</span></p>
-        </header>
-
-        <p class="room-soon-description">Préparez-vous à défier vos amis, à jouer en équipe et à vivre des parties encore plus fun !</p>
-
-        <div class="room-soon-notice">
-            <svg class="room-soon-notice-icon" viewBox="0 0 24 24" width="22" height="22" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M12 2a6 6 0 0 0-6 6v3.09c0 .58-.2 1.14-.57 1.59L4 15h16l-1.43-2.32a2.5 2.5 0 0 1-.57-1.59V8a6 6 0 0 0-6-6Z" fill="#e63946"/>
-                <path d="M9.5 18a2.5 2.5 0 0 0 5 0h-5Z" fill="#e63946"/>
-            </svg>
-            <div class="room-soon-notice-text">
-                <strong>Restez connecté</strong>
-                <span>de grandes nouveautés arrivent sur Congo Brazza Quiz.</span>
-            </div>
-        </div>
-    </section>
-    </div>
-    <div class="network-soon-modal-overlay" data-network-soon-overlay hidden>
-    <div class="network-soon-modal-backdrop" data-network-soon-backdrop hidden></div>
-    <section class="network-soon-modal" data-network-soon-modal role="dialog" aria-modal="true" aria-labelledby="network-soon-modal-title" hidden>
-        <button class="login-modal-close" type="button" data-network-soon-close aria-label="Fermer la fenêtre des modes en réseaux">&times;</button>
-
-        <div class="network-soon-icons" aria-hidden="true">
-            <img class="network-soon-icon network-soon-icon--multi" src="rebuild/assette-mode/mode-multi.svg" alt="" width="140" height="140" />
-            <img class="network-soon-icon network-soon-icon--room" src="rebuild/assette-mode/mode-room.svg" alt="" width="140" height="140" />
-        </div>
-
-        <header class="network-soon-header">
-            <p class="network-soon-kicker">LES MODES</p>
-            <h2 id="network-soon-modal-title">EN RÉSEAUX</h2>
-            <p class="network-soon-tagline"><span>ARRIVENT BIENTÔT !</span></p>
-        </header>
-
-        <p class="network-soon-description">Préparez-vous à défier vos amis, à jouer en équipe et à vivre des parties encore plus fun !</p>
-
-        <div class="network-soon-notice">
-            <svg class="network-soon-notice-icon" viewBox="0 0 24 24" width="22" height="22" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M12 2a6 6 0 0 0-6 6v3.09c0 .58-.2 1.14-.57 1.59L4 15h16l-1.43-2.32a2.5 2.5 0 0 1-.57-1.59V8a6 6 0 0 0-6-6Z" fill="#e8a325"/>
-                <path d="M9.5 18a2.5 2.5 0 0 0 5 0h-5Z" fill="#e8a325"/>
-            </svg>
-            <div class="network-soon-notice-text">
-                <strong>Restez connecté</strong>
-                <span>de grandes nouveautés arrivent sur Congo Brazza Quiz.</span>
-            </div>
-        </div>
-    </section>
-    </div>
     <div class="profile-modal-overlay" data-profile-overlay hidden>
         <div class="profile-modal-backdrop" data-profile-backdrop hidden></div>
         <section class="profile-modal" data-profile-modal role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" hidden>
@@ -434,7 +369,5 @@
     <script src="supabase-config.js"></script>
     <script type="module" src="src/frontend/landingAuth.js"></script>
     <script type="module" src="src/frontend/adCarousel.js"></script>
-</body>
-</html>
 </body>
 </html>

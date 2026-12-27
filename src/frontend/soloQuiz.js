@@ -1,7 +1,6 @@
 import * as quizApi from '../api/quizApi.js';
 import './adCarousel.js';
-import { isSupabaseInitialized, getSupabase } from '../lib/supabaseClient.js';
-import { recordSoloGame } from '../api/playerProfile.js';
+import { bindSoloShare, persistSoloGame } from './soloShare.js';
 
 const titleEl = document.getElementById('soloQuizTitle');
 const quizEl = document.getElementById('soloQuiz');
@@ -205,39 +204,16 @@ function showNextOrFinish() {
 }
 
 // Persiste la partie terminée pour alimenter le profil joueur (XP, série, badges).
-// Le détail des réponses (source unique : QuizSession.answers via result.answers)
-// est transmis au RPC qui enregistre partie + réponses dans une même transaction.
-async function persistSoloGame(result) {
-  const answers = result.answers || [];
-  if (answers.length === 0 || !isSupabaseInitialized()) return;
-  try {
-    const supabase = getSupabase();
-    const { data } = await supabase.auth.getSession();
-    if (!data?.session) return;
-    await recordSoloGame(supabase, {
-      categorySlug: currentCategorySlug,
-      categoryName: currentCategory,
-      score: result.score,
-      results: answers.map((answer) => answer.isCorrect),
-      answers,
-    });
-  } catch (error) {
-    console.warn('Partie solo non enregistrée', error);
-  }
-}
-
 function showFinalScore() {
   updateQuestionBackground(null);
   document.body.classList.add('solo-result-mode');
   timerEl.textContent = '';
   if (nextButton) nextButton.hidden = true;
   const result = quizApi.getResult();
-  persistSoloGame(result);
+  void persistSoloGame(result, currentCategorySlug, currentCategory);
   const averageTime = result.averageTimeSeconds
     ? result.averageTimeSeconds.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
     : '—';
-  const shareText = `J'ai obtenu ${result.score} points à Congo Brazza Quiz !`;
-  const shareUrl = window.location.origin;
   const badgeCategory = currentCategory === 'Droit et Société' ? 'Droit & société' : currentCategory;
   // Certains fichiers de rebuild/résultat/ sont enregistrés sur disque avec des accents décomposés (NFD).
   const resultAsset = (name) => `rebuild/résultat/${name.normalize('NFD')}`;
@@ -298,16 +274,7 @@ function showFinalScore() {
     </div>`;
   scoreEl.textContent = '';
 
-  quizEl.querySelector('[data-share-facebook]').addEventListener('click', () => {
-    const params = new URLSearchParams({ u: shareUrl, quote: shareText });
-    window.open(`https://www.facebook.com/sharer/sharer.php?${params}`, '_blank');
-  });
-  quizEl.querySelector('[data-share-whatsapp]').addEventListener('click', () => {
-    window.open(`https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`, '_blank');
-  });
-  quizEl.querySelector('[data-share-native]').addEventListener('click', async () => {
-    if (navigator.share) await navigator.share({ title: 'Congo Brazza Quiz', text: shareText, url: shareUrl });
-  });
+  bindSoloShare(quizEl, result, currentCategory);
   quizEl.querySelector('[data-result-replay]').addEventListener('click', () => startSoloQuiz(currentCategorySlug));
   quizEl.querySelector('[data-result-category]').addEventListener('click', resetSoloQuizView);
   if (window.initAdCarousels) window.initAdCarousels();

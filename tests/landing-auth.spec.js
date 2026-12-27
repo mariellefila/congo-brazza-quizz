@@ -102,37 +102,23 @@ test.describe('Landing et authentification', () => {
     await expect(page.locator('[data-auth-label]')).toHaveText('AMELIA.B');
   });
 
-  test('Rejoindre affiche directement la modale des modes en réseaux et ferme sans naviguer', async ({ page }) => {
+  test('Rejoindre ouvre la saisie du code et conserve le retour accueil', async ({ page }) => {
+    await mockLandingSupabase(page);
     await page.goto('/index.html');
-
-    const joinButton = page.getByRole('link', { name: 'Rejoindre' });
-    await joinButton.click();
-
-    await expect(page).toHaveURL(/\/index\.html$/);
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'EN RÉSEAUX' })).toBeVisible();
-    await expect(page.getByText('ARRIVENT BIENTÔT !')).toBeVisible();
-    await expect(page.getByRole('dialog').getByText('Restez connecté')).toBeVisible();
-
-    await page.getByRole('button', { name: 'Fermer la fenêtre des modes en réseaux' }).click();
-    await expect(page.getByRole('dialog')).toBeHidden();
+    await page.getByRole('link', { name: 'Rejoindre' }).click();
+    await expect(page).toHaveURL(/\/pages\/multijoueur\.html$/);
+    await expect(page.getByLabel('Code de la partie')).toBeVisible();
+    await page.getByRole('link', { name: 'Congo Brazza Quiz' }).click();
     await expect(page).toHaveURL(/\/index\.html$/);
   });
 
-  test('adapte la modale Rejoindre aux écrans de téléphone', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 667 });
+  test('adapte la saisie du code aux écrans de téléphone', async ({ page }) => {
+    await mockLandingSupabase(page);
+    await page.setViewportSize({ width: 320, height: 667 });
     await page.goto('/index.html');
     await page.getByRole('link', { name: 'Rejoindre' }).click();
-
-    const modal = page.getByRole('dialog');
-    await expect(modal).toBeVisible();
-    await expect(modal).toHaveCSS('width', '343px');
-    await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-
-    await page.keyboard.press('Escape');
-    await expect(modal).toBeHidden();
-    await expect(page).toHaveURL(/\/index\.html$/);
+    await expect(page.getByLabel('Code de la partie')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
 
   test('active les CTA au clic et au clavier sur mobile et desktop', async ({ page }) => {
@@ -149,9 +135,8 @@ test.describe('Landing et authentification', () => {
 
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.getByRole('link', { name: 'Rejoindre' }).focus();
-    await page.keyboard.press('Space');
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await page.keyboard.press('Escape');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/pages\/multijoueur\.html$/);
   });
 
   test('affiche la modale catégorie par-dessus la landing sans vider la vidéo ni naviguer', async ({ page }) => {

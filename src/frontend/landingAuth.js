@@ -6,7 +6,7 @@ import { configureProfile, openProfileModal, closeProfileModal } from './playerP
 const pendingDestinationKey = 'cbq.pendingDestination';
 const pendingActionKey = 'cbq.pendingAction';
 
-const ctaButtons = [...document.querySelectorAll('[data-protected-destination], [data-open-mode-modal], [data-open-network-soon-modal]')];
+const ctaButtons = [...document.querySelectorAll('[data-protected-destination], [data-open-mode-modal]')];
 const loginOverlay = document.querySelector('[data-login-overlay]');
 const modal = document.querySelector('[data-login-modal]');
 const backdrop = document.querySelector('[data-login-backdrop]');
@@ -24,18 +24,6 @@ const categoryOverlay = document.querySelector('[data-category-overlay]');
 const categoryModal = document.querySelector('[data-category-modal]');
 const categoryCloseButton = document.querySelector('[data-category-close]');
 const categoryButtons = [...document.querySelectorAll('[data-category-slug]')];
-const multiSoonOverlay = document.querySelector('[data-multi-soon-overlay]');
-const multiSoonModal = document.querySelector('[data-multi-soon-modal]');
-const multiSoonBackdrop = document.querySelector('[data-multi-soon-backdrop]');
-const multiSoonCloseButton = document.querySelector('[data-multi-soon-close]');
-const roomSoonOverlay = document.querySelector('[data-room-soon-overlay]');
-const roomSoonModal = document.querySelector('[data-room-soon-modal]');
-const roomSoonBackdrop = document.querySelector('[data-room-soon-backdrop]');
-const roomSoonCloseButton = document.querySelector('[data-room-soon-close]');
-const networkSoonOverlay = document.querySelector('[data-network-soon-overlay]');
-const networkSoonModal = document.querySelector('[data-network-soon-modal]');
-const networkSoonBackdrop = document.querySelector('[data-network-soon-backdrop]');
-const networkSoonCloseButton = document.querySelector('[data-network-soon-close]');
 const authTrigger = document.querySelector('[data-auth-trigger]');
 const authLabel = document.querySelector('[data-auth-label]');
 const authAvatar = document.querySelector('[data-auth-avatar]');
@@ -160,77 +148,6 @@ function closeModeModal() {
   previouslyFocusedElement = null;
 }
 
-function openMultiSoonModal() {
-  if (!multiSoonModal || !multiSoonOverlay) return;
-  previouslyFocusedElement = document.activeElement;
-  multiSoonOverlay.hidden = false;
-  multiSoonBackdrop.hidden = false;
-  multiSoonModal.hidden = false;
-  document.body.classList.add('multi-soon-modal-open');
-  multiSoonCloseButton?.focus();
-}
-
-function closeMultiSoonModal() {
-  if (multiSoonOverlay) {
-    multiSoonOverlay.hidden = true;
-  }
-  if (multiSoonModal) {
-    multiSoonModal.hidden = true;
-  }
-  if (multiSoonBackdrop) {
-    multiSoonBackdrop.hidden = true;
-  }
-  document.body.classList.remove('multi-soon-modal-open');
-}
-
-function openRoomSoonModal() {
-  if (!roomSoonModal || !roomSoonOverlay) return;
-  previouslyFocusedElement = document.activeElement;
-  roomSoonOverlay.hidden = false;
-  roomSoonBackdrop.hidden = false;
-  roomSoonModal.hidden = false;
-  document.body.classList.add('room-soon-modal-open');
-  roomSoonCloseButton?.focus();
-}
-
-function closeRoomSoonModal() {
-  if (roomSoonOverlay) {
-    roomSoonOverlay.hidden = true;
-  }
-  if (roomSoonModal) {
-    roomSoonModal.hidden = true;
-  }
-  if (roomSoonBackdrop) {
-    roomSoonBackdrop.hidden = true;
-  }
-  document.body.classList.remove('room-soon-modal-open');
-}
-
-function openNetworkSoonModal() {
-  if (!networkSoonModal || !networkSoonOverlay) return;
-  previouslyFocusedElement = document.activeElement;
-  networkSoonOverlay.hidden = false;
-  networkSoonBackdrop.hidden = false;
-  networkSoonModal.hidden = false;
-  document.body.classList.add('network-soon-modal-open');
-  networkSoonCloseButton?.focus();
-}
-
-function closeNetworkSoonModal() {
-  if (networkSoonOverlay) {
-    networkSoonOverlay.hidden = true;
-  }
-  if (networkSoonModal) {
-    networkSoonModal.hidden = true;
-  }
-  if (networkSoonBackdrop) {
-    networkSoonBackdrop.hidden = true;
-  }
-  document.body.classList.remove('network-soon-modal-open');
-  previouslyFocusedElement?.focus();
-  previouslyFocusedElement = null;
-}
-
 function continueWithoutAuthentication(event) {
   event.preventDefault();
 
@@ -265,11 +182,6 @@ async function hasActiveSession() {
 
 async function handleProtectedNavigation(destination, clickedButton) {
   setActiveCta(clickedButton);
-
-  if (clickedButton.dataset.openNetworkSoonModal !== undefined) {
-    openNetworkSoonModal();
-    return;
-  }
 
   if (clickedButton.dataset.modeAction === 'mode' || clickedButton.dataset.openModeModal !== undefined) {
     if (await hasActiveSession()) {
@@ -353,15 +265,8 @@ function selectMode(event) {
   const modeSlug = button.dataset.modeSlug;
   if (!modeSlug) return;
 
-  if (modeSlug === 'multi') {
-    closeModeModal();
-    openMultiSoonModal();
-    return;
-  }
-
-  if (modeSlug === 'room') {
-    closeModeModal();
-    openRoomSoonModal();
+  if (modeSlug === 'multi' || modeSlug === 'room') {
+    window.location.href = `pages/multijoueur.html?create=${modeSlug === 'multi' ? 'network' : 'room'}`;
     return;
   }
 
@@ -552,36 +457,6 @@ if (modeCloseButton) {
 if (modeBackdrop) {
   modeBackdrop.addEventListener('click', closeModeModal);
 }
-if (multiSoonCloseButton) {
-  multiSoonCloseButton.addEventListener('click', () => {
-    closeMultiSoonModal();
-    openModeModal();
-  });
-}
-if (multiSoonBackdrop) {
-  multiSoonBackdrop.addEventListener('click', () => {
-    closeMultiSoonModal();
-    openModeModal();
-  });
-}
-if (roomSoonCloseButton) {
-  roomSoonCloseButton.addEventListener('click', () => {
-    closeRoomSoonModal();
-    openModeModal();
-  });
-}
-if (roomSoonBackdrop) {
-  roomSoonBackdrop.addEventListener('click', () => {
-    closeRoomSoonModal();
-    openModeModal();
-  });
-}
-if (networkSoonCloseButton) {
-  networkSoonCloseButton.addEventListener('click', closeNetworkSoonModal);
-}
-if (networkSoonBackdrop) {
-  networkSoonBackdrop.addEventListener('click', closeNetworkSoonModal);
-}
 if (categoryCloseButton) {
   categoryCloseButton.addEventListener('click', closeCategoryModal);
 }
@@ -593,15 +468,6 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && modal && !modal.hidden) closeLoginModal();
   if (event.key === 'Escape' && modeModal && !modeModal.hidden) closeModeModal();
   if (event.key === 'Escape' && categoryModal && !categoryModal.hidden) closeCategoryModal();
-  if (event.key === 'Escape' && multiSoonModal && !multiSoonModal.hidden) {
-    closeMultiSoonModal();
-    openModeModal();
-  }
-  if (event.key === 'Escape' && roomSoonModal && !roomSoonModal.hidden) {
-    closeRoomSoonModal();
-    openModeModal();
-  }
-  if (event.key === 'Escape' && networkSoonModal && !networkSoonModal.hidden) closeNetworkSoonModal();
   trapFocus(event);
 });
 

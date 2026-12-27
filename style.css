@@ -4173,7 +4173,8 @@ body.solo-result-mode .solo-quiz-topbar {
 }
 
 body.solo-result-mode .category-modal-overlay {
-  align-items: center;
+  align-items: flex-start;
+  overflow: auto;
   justify-content: center;
   padding: 24px;
   background: rgba(15, 23, 42, 0.72);
@@ -4184,7 +4185,8 @@ body.solo-result-mode .category-modal {
   width: min(1110px, calc(100vw - 64px));
   height: auto;
   min-height: 0;
-  max-height: calc(100vh - 48px);
+  max-height: none;
+  margin: auto;
   padding: 0;
   overflow: visible;
   border: 0;
@@ -4208,7 +4210,6 @@ body.solo-result-mode .solo-quiz-card #soloQuiz {
 @media (min-width: 751px) {
   body.solo-result-mode .category-modal {
     width: min(1110px, calc(100vw - 64px));
-    max-height: calc(100vh - 48px);
   }
 
   body.solo-result-mode .solo-result-stats,
@@ -4410,7 +4411,6 @@ body.solo-result-mode .solo-result-share img {
 @media (max-width: 767px) {
   body.solo-result-mode .category-modal {
     width: min(94vw, 480px);
-    max-height: 94vh;
   }
 
   body.solo-result-mode .solo-quiz-card {
@@ -6030,3 +6030,58 @@ body.solo-result-mode .solo-result-share img {
     gap: 11px;
   }
 }
+
+.solo-share-form:not([hidden]),
+.solo-share-ready:not([hidden]) {
+  display: grid;
+  gap: .75rem;
+  justify-items: start;
+  max-width: 32rem;
+  margin: 1rem auto;
+  text-align: left;
+}
+
+.solo-share-form label,
+.solo-share-ready label {
+  width: 100%;
+}
+
+.solo-share-form input:not([type="checkbox"]),
+.solo-share-ready input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: .5rem;
+}
+
+.solo-share-form button,
+.solo-share-ready button,
+.solo-share-ready a {
+  padding: .45rem .7rem;
+}
+
+.solo-share-ready img {
+  width: 100%;
+  height: auto;
+  border-radius: .75rem;
+}
+
+.solo-share-status:empty {
+  display: none;
+}
+
+/* Pages légales : même navigation, pied de page et palette que le jeu. */
+.legal-page { display:flex; flex-direction:column; min-height:100vh; }
+.legal-main { width:min(calc(100% - 32px), 900px); margin:0 auto; padding:48px 0 64px; flex:1; }
+.legal-main .proposal-heading { margin-bottom:28px; }
+.legal-content { color:#17231c; line-height:1.75; overflow-wrap:anywhere; }
+.legal-content h2 { font-size:clamp(20px,3vw,25px); text-align:left; color:#10241a; margin:30px 0 8px; line-height:1.25; }
+.legal-content section:first-child h2 { margin-top:0; }
+.legal-content p { margin:0 0 14px; }
+.legal-content li { margin-bottom:8px; }
+.legal-content a { color:#007f40; font-weight:700; }
+.legal-content a:focus-visible { outline:3px solid #007f40; outline-offset:3px; }
+.legal-content .legal-action { display:inline-block; padding:12px 20px; border-radius:8px; background:#007f40; color:white; text-decoration:none; }
+.legal-date { color:#5d6a62; font-size:14px; margin:0 0 22px; }
+.legal-footer-wrap { background:#001426; padding:24px 24px 36px; }
+.legal-footer-wrap .site-footer { margin:0 auto; }
+@media (max-width:480px) { .legal-main { padding:30px 0 42px; } .legal-footer-wrap { padding:24px 16px; } .legal-content { padding:20px; } }

@@ -125,20 +125,27 @@ export function getTimeLimitSeconds() {
 export async function initWithSupabase(supabaseClient, { includeAnswers = true } = {}) {
   if (!supabaseClient) throw new Error('Supabase client requis');
   const selectCols = includeAnswers ? 'id, category_id, question, options, image, answer' : 'id, category_id, question, options, image';
-  const { data, error } = await supabaseClient.from('questions').select(selectCols).order('id', { ascending: true });
+  const { data, error } = await supabaseClient.from('questions').select(`${selectCols}, categories(name)`).order('id', { ascending: true });
   if (error) throw error;
   // rebuild a local `source` object compatible with createQuestionRepository
-  const source = {};
+  const source = Object.create(null);
   (data || []).forEach((q) => {
-    const cat = q.category_id || 'uncategorized';
+    const cat = q.categories?.name || q.category_id;
+    // Older imports stored the array as a JSON string.
+    let options = q.options;
+    if (typeof options === 'string') {
+      try { options = JSON.parse(options); } catch { return; }
+    }
+    if (!cat || !Array.isArray(options) || options.length !== 4) return;
     source[cat] = source[cat] || [];
     source[cat].push({
       question: q.question,
-      options: q.options || [],
+      options,
       answer: includeAnswers ? q.answer : null,
       image: q.image || null,
     });
   });
+  if (!Object.keys(source).length) throw new Error('Aucune question exploitable');
   // replace repository with preloaded in-memory repo to keep existing sync API
   const repo = createQuestionRepository(source);
   // mutate current module-level reference
