@@ -1,4 +1,4 @@
-# Service de partage DEV
+# Service de partage DEV et PROD
 
 GitHub Pages sert le quiz sur `https://dev.congobrazza-quiz.com`. Le sous-domaine
 `https://share-dev.congobrazza-quiz.com` pointe vers Traefik sur `konektag-core`.
@@ -8,7 +8,7 @@ un PVC SQLite et une politique qui interdit les connexions sortantes du pod.
 Après consentement, le quiz envoie à `POST /r` le prénom ou pseudo public,
 la catégorie, le score, le total et le temps moyen calculés dans le jeu.
 La réponse HTTP 201 contient le token. Le service autorise les requêtes
-de création depuis l’origine DEV du quiz et Traefik limite leur débit par IP.
+de création depuis l’origine associée au domaine et Traefik limite leur débit par IP.
 Les scores sont déclarés par le jeu. Le pod ne contacte ni Supabase ni un
 autre service externe.
 
@@ -31,7 +31,14 @@ par IP. L’image officielle des invitations est publique et versionnée.
 L’adhésion et la vérification de la partie se font dans le quiz.
 
 Construire l’image depuis la racine du dépôt avec `docker build -f supabase/share-server/Dockerfile .`. Le manifeste utilise une image locale
-`cbq-share-dev:con12-e099d8e` importée dans le containerd de `konektag-core`.
+avec un tag Git importée dans le containerd de `konektag-core`.
 Pour une mise à jour, importer une image avec un nouveau tag et mettre à jour
 le manifeste en conservant le PVC existant. Le front DEV doit publier
 `CBQ_SHARE_ORIGIN=https://share-dev.congobrazza-quiz.com`.
+
+Le serveur associe strictement share-dev à dev et share à www sous congobrazza-quiz.com.
+Le manifeste k8s-prod.yaml ajoute uniquement deux Ingress et demande le certificat PROD.
+La base historique à six colonnes reste intacte. Les tables prod_shares et
+prod_invitations résident dans le même fichier. Pour revenir à con12-e099d8e,
+suspendre les routes PROD, puis annuler le rollout avec la configuration DEV
+d’origine. Ne pas restaurer une sauvegarde par-dessus les écritures récentes.
