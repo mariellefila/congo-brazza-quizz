@@ -5,47 +5,52 @@ import { createServer } from 'node:http';
 import { formatAverageTime, scoreImage, width, height } from './score-image.mjs';
 
 const legacyQuizOrigin = 'https://dev.congobrazza-quiz.com';
-const allowedQuizOrigins = new Set([legacyQuizOrigin, 'https://www.congobrazza-quiz.com']);
-const { CBQ_SHARE_ORIGIN, CBQ_SHARE_DB = 'shares.sqlite', PORT = '8080' } = process.env;
+const { CBQ_SHARE_DB = 'shares.sqlite', PORT = '8080' } = process.env;
 // Bump this filename when the artwork changes to give social caches a new URL.
 const imageVersion = 7;
 const currentImageFile = `score-v${imageVersion}.png`;
-const shareOrigin = new URL(CBQ_SHARE_ORIGIN);
-if (CBQ_SHARE_ORIGIN !== shareOrigin.origin || shareOrigin.protocol !== 'https:') {
-  throw new Error('Configurer une origine HTTPS de partage.');
-}
+const sites = new Map([
+  ['share-dev.congobrazza-quiz.com', legacyQuizOrigin],
+  ['share.congobrazza-quiz.com', 'https://www.congobrazza-quiz.com'],
+]);
+const allowedQuizOrigins = new Set(sites.values());
 
 const db = new DatabaseSync(CBQ_SHARE_DB);
-db.exec(`
-  CREATE TABLE IF NOT EXISTS shares (
-    token TEXT PRIMARY KEY, first_name TEXT NOT NULL, category TEXT NOT NULL,
-    correct INTEGER NOT NULL, total INTEGER NOT NULL, average_seconds REAL NOT NULL
-  )
-`);
-if (!db.prepare('PRAGMA table_info(shares)').all().some(column => column.name === 'quiz_origin')) {
-  db.exec("ALTER TABLE shares ADD COLUMN quiz_origin TEXT NOT NULL DEFAULT 'https://dev.congobrazza-quiz.com'");
+// Keep the six-column DEV tables writable by the previous image on rollback.
+function prepareStorage(prefix) {
+  const scores = prefix + 'shares';
+  const invites = prefix + 'invitations';
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS ${scores} (
+      token TEXT PRIMARY KEY, first_name TEXT NOT NULL, category TEXT NOT NULL,
+      correct INTEGER NOT NULL, total INTEGER NOT NULL, average_seconds REAL NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS ${invites} (
+      token TEXT PRIMARY KEY, code TEXT NOT NULL, category TEXT NOT NULL,
+      mode TEXT NOT NULL, host_name TEXT, expires_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS ${invites}_expiry ON ${invites}(expires_at);
+  `);
+  return {
+    insert: db.prepare(`INSERT INTO ${scores} (token, first_name, category, correct, total, average_seconds) VALUES (?, ?, ?, ?, ?, ?)`),
+    lookup: db.prepare(`SELECT first_name, category, correct, total, average_seconds FROM ${scores} WHERE token = ?`),
+    insertInvitation: db.prepare(`INSERT INTO ${invites} (token, code, category, mode, host_name, expires_at) VALUES (?, ?, ?, ?, ?, ?)`),
+    findInvitation: db.prepare(`SELECT code, category, mode, host_name FROM ${invites} WHERE token = ? AND expires_at > ?`),
+    expire: db.prepare(`DELETE FROM ${invites} WHERE expires_at <= ?`),
+  };
 }
-const insert = db.prepare('INSERT INTO shares (token, first_name, category, correct, total, average_seconds, quiz_origin) VALUES (?, ?, ?, ?, ?, ?, ?)');
-const lookup = db.prepare('SELECT first_name, category, correct, total, average_seconds, quiz_origin FROM shares WHERE token = ?');
-
+const dev = prepareStorage('');
+const prod = prepareStorage('prod_');
 const invitationsTtl = 60 * 60 * 1000;
-db.exec(`
-  CREATE TABLE IF NOT EXISTS invitations (
-    token TEXT PRIMARY KEY, code TEXT NOT NULL, category TEXT NOT NULL,
-    mode TEXT NOT NULL, host_name TEXT, expires_at INTEGER NOT NULL
-  );
-  CREATE INDEX IF NOT EXISTS invitations_expiry ON invitations(expires_at);
-`);
-if (!db.prepare('PRAGMA table_info(invitations)').all().some(column => column.name === 'quiz_origin')) {
-  db.exec("ALTER TABLE invitations ADD COLUMN quiz_origin TEXT NOT NULL DEFAULT 'https://dev.congobrazza-quiz.com'");
+function expireInvitations() {
+  const now = Date.now();
+  dev.expire.run(now);
+  prod.expire.run(now);
 }
-const insertInvitation = db.prepare('INSERT INTO invitations (token, code, category, mode, host_name, expires_at, quiz_origin) VALUES (?, ?, ?, ?, ?, ?, ?)');
-const findInvitation = db.prepare('SELECT code, category, mode, host_name, quiz_origin FROM invitations WHERE token = ? AND expires_at > ?');
-const deleteExpiredInvitations = db.prepare('DELETE FROM invitations WHERE expires_at <= ?');
-deleteExpiredInvitations.run(Date.now());
+expireInvitations();
 setInterval(() => {
   try {
-    deleteExpiredInvitations.run(Date.now());
+    expireInvitations();
   } catch (error) {
     console.error('Nettoyage des invitations indisponible', error.code);
   }
@@ -177,15 +182,15 @@ const tokenPattern = '([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0
 const invitationRoute = new RegExp(`^/i/${tokenPattern}$`);
 const route = new RegExp(`^/r/${tokenPattern}(?:/(score(?:-portrait)?(?:-v[1-9]\\d*)?\\.png))?$`);
 
-function invitationHtml(token, { code, host_name, category, mode, quiz_origin }) {
+function invitationHtml(token, shareOrigin, { code, host_name, category, mode, quiz_origin }) {
   const quizOrigin = allowedQuizOrigins.has(quiz_origin) ? quiz_origin : legacyQuizOrigin;
   const title = 'Invitation à Congo Brazza Quiz';
   const description = `${host_name ? host_name + ' vous invite' : 'Rejoignez une partie'} · ${category} · ${mode === 'room' ? 'Salle' : 'Réseau'}`;
   const join = quizOrigin + '/pages/multijoueur.html?code=' + code;
   return shareHtml({
     title, description,
-    page: shareOrigin.origin + '/i/' + token,
-    image: shareOrigin.origin + invitationImagePath,
+    page: shareOrigin + '/i/' + token,
+    image: shareOrigin + invitationImagePath,
     alt: 'Logo officiel de Congo Brazza Quiz',
     imageWidth: invitationWidth, imageHeight: invitationHeight,
     body: `<p><a href="${escape(join)}">Rejoindre la partie</a></p>`,
@@ -198,11 +203,15 @@ createServer(async (request, response) => {
     response.end(request.method === 'HEAD' ? undefined : body);
   }
 
-  // Match origin-form paths and use configured HTTPS origin for metadata.
+  const host = request.headers.host?.toLowerCase().replace(/:443$/, '');
+  const quiz = sites.get(host);
+  if (!quiz || request.headersDistinct.host?.length !== 1) return send(421, 'Hôte refusé.');
+  const { insert, lookup, insertInvitation, findInvitation } = quiz === legacyQuizOrigin ? dev : prod;
+  const shareOrigin = 'https://' + host;
   const path = request.url.split('?', 1)[0];
   const requestOrigin = request.headers.origin;
   if (path === '/r' || path === '/i') {
-    if (!allowedQuizOrigins.has(requestOrigin)) return send(403, 'Origine refusée.');
+    if (requestOrigin !== quiz) return send(403, 'Origine refusée.');
     const cors = {
       'Access-Control-Allow-Origin': requestOrigin,
       'Access-Control-Allow-Methods': 'POST',
@@ -221,13 +230,13 @@ createServer(async (request, response) => {
         if (!invitation) return send(400, 'Invitation invalide.', undefined, cors);
         const token = randomUUID();
         const expiresAt = Date.now() + invitationsTtl;
-        insertInvitation.run(token, invitation.code, invitation.category, invitation.mode, invitation.host_name, expiresAt, requestOrigin);
+        insertInvitation.run(token, invitation.code, invitation.category, invitation.mode, invitation.host_name, expiresAt);
         return send(201, JSON.stringify({ token, expires_at: new Date(expiresAt).toISOString() }), 'application/json', cors);
       }
       const result = readResult(data);
       if (!result) return send(400, 'Résultat invalide.', undefined, cors);
       const token = randomUUID();
-      insert.run(token, result.first_name, result.category, result.correct, result.total, result.average_seconds, requestOrigin);
+      insert.run(token, result.first_name, result.category, result.correct, result.total, result.average_seconds);
       return send(201, JSON.stringify({ token }), 'application/json', cors);
     } catch {
       return send(503, 'Partage temporairement indisponible.', undefined, cors);
@@ -248,7 +257,7 @@ createServer(async (request, response) => {
       const [, token] = invitation;
       const preview = findInvitation.get(token, Date.now());
       if (!preview) return send(404, 'Invitation introuvable.');
-      return send(200, invitationHtml(token, preview), 'text/html; charset=utf-8');
+      return send(200, invitationHtml(token, shareOrigin, { ...preview, quiz_origin: quiz }), 'text/html; charset=utf-8');
     } catch {
       return send(503, 'Invitations temporairement indisponibles.');
     }
@@ -260,7 +269,7 @@ createServer(async (request, response) => {
   }
 
   const [, token, imagePath] = match;
-  const page = `${shareOrigin.origin}/r/${token}`;
+  const page = `${shareOrigin}/r/${token}`;
   const image = `${page}/${currentImageFile}`;
 
   try {
@@ -268,11 +277,11 @@ createServer(async (request, response) => {
     if (!result) return send(404, 'Résultat introuvable.');
     if (imagePath) {
       return send(200, request.method === 'HEAD' ? undefined : await scoreImage(result), 'image/png', {
-        ...(allowedQuizOrigins.has(requestOrigin) ? { 'Access-Control-Allow-Origin': requestOrigin } : {}),
+        ...(requestOrigin === quiz ? { 'Access-Control-Allow-Origin': requestOrigin } : {}),
         Vary: 'Origin',
       });
     }
-    return send(200, html(result, page, image), 'text/html; charset=utf-8');
+    return send(200, html({ ...result, quiz_origin: quiz }, page, image), 'text/html; charset=utf-8');
   } catch {
     return send(503, 'Résultat temporairement indisponible.');
   }
